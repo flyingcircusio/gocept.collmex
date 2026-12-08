@@ -572,7 +572,7 @@ wheels = [
 
 [[package]]
 name = "gocept-collmex"
-version = "3.1"
+version = "3.2.dev0"
 source = { editable = "." }
 dependencies = [
     { name = "gocept-cache" },
