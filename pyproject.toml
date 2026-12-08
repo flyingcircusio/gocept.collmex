@@ -42,11 +42,11 @@ Changelog = "https://github.com/gocept/gocept.collmex/blob/main/CHANGES.rst"
 "Issue Tracker" = "https://github.com/gocept/gocept.collmex/issues"
 
 [tool.zest-releaser]
-"prereleaser.before" = ["gocept.collmex.releaser:disable_history_update"]
-"prereleaser.middle" = ["gocept.collmex.releaser:collect_changelog"]
-"prereleaser.after" = ["gocept.collmex.releaser:update_uv_lockfile_pre"]
-"postreleaser.before" = ["gocept.collmex.releaser:disable_history_update"]
-"postreleaser.after" = ["gocept.collmex.releaser:update_uv_lockfile_post"]
+"prereleaser.before" = ["gocept.collmex.releaser.disable_history_update"]
+"prereleaser.middle" = ["gocept.collmex.releaser.collect_changelog"]
+"prereleaser.after" = ["gocept.collmex.releaser.update_uv_lockfile_pre"]
+"postreleaser.before" = ["gocept.collmex.releaser.disable_history_update"]
+"postreleaser.after" = ["gocept.collmex.releaser.update_uv_lockfile_post"]
 
 [project.optional-dependencies]
 test = [
