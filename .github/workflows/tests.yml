@@ -51,7 +51,11 @@ jobs:
   # with other projects: never run more than one at a time. GitHub has
   # no resource groups; this job-level concurrency group is the closest
   # equivalent.
+  # Dependabot PRs don't get access to repository secrets, so the live
+  # test can't decrypt its config there; skip it in that case (it will
+  # run on the push event after merge).
   tests-live:
+    if: github.actor != 'dependabot[bot]'
     name: py312-live
     runs-on: ubuntu-latest
     concurrency:
