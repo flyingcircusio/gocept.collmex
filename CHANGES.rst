@@ -3,6 +3,35 @@ Changes
 
 .. scriv-insert-here
 
+.. _changelog-3.1:
+
+3.1 (2026-12-08)
+----------------
+
+- Fix: the faux Collmex server now matches the real Collmex more
+  closely when exporting data. INVOICE_GET fills the unit of measure
+  ("Mengeneinheit") from the product's base unit if not sent, renders
+  the quantity ("Menge") with the decimal places of its unit (the
+  defaults of all units predefined by Collmex are mapped, e.g. "2"
+  for pieces, "2,00" for hours) and defaults the price quantity
+  ("Preismenge") from the product resp. to 1; PRODUCT_GET reports an
+  unset price quantity as 1 instead of the NULL sentinel. Differences
+  observed when pointing fc.directory's test suite at the faux server.
+- New: IDs assigned by Collmex ("interne Nummernvergabe") can be
+  retrieved. For customers, members and invoices created without an ID,
+  a temporary number is substituted automatically; after a successful
+  ``transaction.commit()`` the ID assigned by Collmex is written back
+  onto the objects passed to ``create()``, and all positions of an
+  invoice created with ``create_invoice()`` carry their assigned
+  invoice number. The complete raw response of the last write is
+  available as ``collmex.last_response``, with
+  ``gocept.collmex.collmex.new_object_ids()`` extracting the
+  ``NEW_OBJECT_ID`` assignments.
+  (`#31 <https://github.com/flyingcircusio/gocept.collmex/issues/31>`_)
+- The faux Collmex server emulates the internal numbering: it assigns
+  numbers for records with empty or negative keys and reports them as
+  ``NEW_OBJECT_ID`` records, so the new features can be tested offline.
+
 .. _changelog-3.0:
 
 3.0 (2026-10-26)
