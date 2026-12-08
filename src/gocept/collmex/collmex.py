@@ -128,11 +128,17 @@ class CollmexDataManager:
 
         For each registered item whose key field carries one of the
         temporary numbers Collmex reports on, the temporary number is
-        replaced with the assigned one.
+        replaced with the assigned one. Only satzarten that Collmex
+        numbers internally are considered: matching any registered
+        item by value alone would also overwrite unrelated records
+        whose second field happens to equal a temporary number (see
+        the discussion of #31).
         """
         if not success:
             return
         for item in items:
+            if item.satzart not in TEMP_ID_SATZARTEN:
+                continue
             key_field = item.fields[1]
             new_id = new_ids.get(str(item.get(key_field)))
             if new_id is not None:
@@ -242,6 +248,14 @@ class Collmex:
         are unique within a transaction and reset with each new
         transaction.
         """
+        # Make sure the data manager of this transaction exists before
+        # handing out an id: creating it resets the counter, and that
+        # reset must not discard the id we are about to return, or the
+        # next object would get the same temporary id again. As Collmex
+        # assigns the same generated number to the same temporary
+        # number, the later object would silently overwrite the earlier
+        # one (see the discussion of #31).
+        self.connection
         if not hasattr(self._local, "temp_id"):
             self.reset_temp_id()
         self._local.temp_id -= 1
@@ -297,9 +311,8 @@ class Collmex:
         self.connection.register_data(data.getvalue(), item)
 
     def create_invoice(self, items):
-        # Trigger reset of invoice ids if this is a new transaction
-        self.connection
-
+        # The temporary invoice number is drawn from the same counter
+        # as the temp ids of create() (see generate_temp_id):
         id = self.generate_temp_id()
         for item in items:
             item["Rechnungsnummer"] = id

@@ -748,3 +748,81 @@ class TestResponseAccess(unittest.TestCase):
         # Rechnungstext on all rows, so assert on the position numbers.)
         self.assertEqual({number}, {inv["Rechnungsnummer"] for inv in invoices})
         self.assertEqual(["1", "2"], [inv["Position"] for inv in invoices])
+
+    def test_objects_created_together_get_distinct_temp_ids(self):
+        # Regression: on a fresh connection, creating the data manager
+        # used to reset the temp id counter after the first id had
+        # already been handed out, so the second object got the same
+        # temporary id as the first. As Collmex assigns the same
+        # generated number to the same temporary number, the second
+        # object would have silently replaced the first in Collmex.
+        import transaction
+
+        import gocept.collmex.model
+
+        collmex = self.make_collmex()
+        first = gocept.collmex.model.Customer()
+        first["Firma"] = "Erster Kunde"
+        collmex.create(first)
+        second = gocept.collmex.model.Customer()
+        second["Firma"] = "Zweiter Kunde"
+        collmex.create(second)
+        self.assertNotEqual(first["Kundennummer"], second["Kundennummer"])
+        transaction.commit()
+        # Both customers exist in Collmex, under distinct numbers:
+        created = {
+            cust["Firma"]: cust["Kundennummer"]
+            for cust in collmex.get_customers()
+            if cust["Firma"] in ("Erster Kunde", "Zweiter Kunde")
+        }
+        self.assertEqual(2, len(created))
+        self.assertNotEqual(*created.values())
+        self.assertEqual(str(first["Kundennummer"]), created["Erster Kunde"])
+        self.assertEqual(str(second["Kundennummer"]), created["Zweiter Kunde"])
+
+    def test_create_and_create_invoice_draw_distinct_temp_ids(self):
+        # Regression guard: create() and create_invoice() share the
+        # temp id counter of one transaction.
+        import gocept.collmex.model
+
+        collmex = self.make_collmex()
+        customer = gocept.collmex.model.Customer()
+        customer["Firma"] = "Kunde"
+        collmex.create(customer)
+        item = gocept.collmex.model.InvoiceItem()
+        item["Position"] = 1
+        item["Kunden-Nr"] = "10000"
+        item["Produktnummer"] = "TEST"
+        item["Menge"] = 1
+        item["Rechnungstext"] = "Position 1"
+        item["Positionstyp"] = 0
+        collmex.create_invoice([item])
+        self.assertNotEqual(customer["Kundennummer"], item["Rechnungsnummer"])
+
+    def test_write_back_leaves_records_of_other_satzarten_alone(self):
+        # Regression: the write-back used to match any registered item
+        # by value, so a record that cannot carry a temporary number
+        # (e.g. a product) was overwritten whenever its second field
+        # happened to equal one of the transaction's temporary ids.
+        import transaction
+
+        import gocept.collmex.model
+
+        collmex = self.make_collmex()
+        product = gocept.collmex.model.Product()
+        # A negative, numeric product number -- it looks exactly like
+        # the temporary id the customer below will be given:
+        product["Produktnummer"] = "-5"
+        product["Bezeichnung"] = "Sonderprodukt"
+        product["Produktart"] = 1
+        product["Basismengeneinheit"] = "HR"
+        collmex.create(product)
+        customer = gocept.collmex.model.Customer()
+        customer["Kundennummer"] = -5
+        customer["Firma"] = "Nummernvergabe"
+        collmex.create(customer)
+        transaction.commit()
+        # The customer's temporary number was replaced:
+        self.assertTrue(str(customer["Kundennummer"]).isdigit())
+        # ... the product's number was left alone:
+        self.assertEqual("-5", product["Produktnummer"])
