@@ -1,6 +1,6 @@
 """zest.releaser integration for the scriv-managed changelog.
 
-Registered via entry points in ``pyproject.toml``:
+Registered in the ``[tool.zest-releaser]`` section of ``pyproject.toml``:
 
 - ``prereleaser.before`` and ``postreleaser.before`` disable zest.releaser's
   own history file handling: the changelog belongs to scriv. zest.releaser
@@ -13,7 +13,13 @@ Registered via entry points in ``pyproject.toml``:
   The version is passed explicitly, as ``pyproject.toml`` is only updated
   with the release version later on.
 
-The entry points require gocept.collmex (this package) and scriv to be
+- ``prereleaser.after`` and ``postreleaser.after`` update ``uv.lock``
+  for the changed version in ``pyproject.toml`` and commit it (and push
+  it in the post-release case), since zest.releaser has already made
+  its own commit and push at that point. In the pre-release case the
+  lock file commit is included in the tag created right afterwards.
+
+The hooks require gocept.collmex (this package), scriv and uv to be
 installed in the same environment as zest.releaser, e.g. by running
 releases via ``uv run fullrelease``.
 """
@@ -54,3 +60,27 @@ def collect_changelog(data):
             "scriv collect failed with exit code "
             f"{result.returncode}, is scriv installed?"
         )
+
+
+def update_uv_lockfile_pre(data):
+    """Update uv.lock for the release version and commit it.
+
+    zest.releaser has already committed the release version bump (and
+    the collected changelog) when this runs; the commit made here is
+    included in the release tag created right afterwards.
+    """
+    subprocess.check_call(["uv", "lock"], cwd=data["workingdir"])
+    subprocess.check_call(
+        ["git", "commit", "-a", "-m", "release: update lock file"],
+        cwd=data["workingdir"],
+    )
+
+
+def update_uv_lockfile_post(data):
+    """Update uv.lock for the next development version, commit and push.
+
+    zest.releaser has already committed and pushed the development
+    version bump when this runs.
+    """
+    update_uv_lockfile_pre(data)
+    subprocess.check_call(["git", "push"], cwd=data["workingdir"])

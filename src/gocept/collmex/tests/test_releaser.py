@@ -58,3 +58,41 @@ class CollectChangelogTest(unittest.TestCase):
             run.return_value = mock.Mock(returncode=1)
             with self.assertRaises(RuntimeError):
                 gocept.collmex.releaser.collect_changelog(data)
+
+
+class UpdateUvLockfileTest(unittest.TestCase):
+    def data(self):
+        return {"workingdir": "/tmp/workdir"}
+
+    def test_pre_locks_and_commits(self):
+        with mock.patch(
+            "gocept.collmex.releaser.subprocess.check_call"
+        ) as call:
+            gocept.collmex.releaser.update_uv_lockfile_pre(self.data())
+        self.assertEqual(
+            call.call_args_list,
+            [
+                mock.call(["uv", "lock"], cwd="/tmp/workdir"),
+                mock.call(
+                    ["git", "commit", "-a", "-m", "release: update lock file"],
+                    cwd="/tmp/workdir",
+                ),
+            ],
+        )
+
+    def test_post_locks_commits_and_pushes(self):
+        with mock.patch(
+            "gocept.collmex.releaser.subprocess.check_call"
+        ) as call:
+            gocept.collmex.releaser.update_uv_lockfile_post(self.data())
+        self.assertEqual(
+            call.call_args_list,
+            [
+                mock.call(["uv", "lock"], cwd="/tmp/workdir"),
+                mock.call(
+                    ["git", "commit", "-a", "-m", "release: update lock file"],
+                    cwd="/tmp/workdir",
+                ),
+                mock.call(["git", "push"], cwd="/tmp/workdir"),
+            ],
+        )
