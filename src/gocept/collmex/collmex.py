@@ -385,6 +385,11 @@ class Collmex:
             self.system_identifier,
         )
 
+    def get_employees(self, employee_id=NULL, text=NULL):
+        return self._query_objects(
+            "EMPLOYEE_GET", employee_id, self.company_id, text
+        )
+
     def get_products(
         self, product_id=NULL, product_group=NULL, price_group=NULL
     ):
@@ -425,6 +430,26 @@ class Collmex:
     def get_projects(self, project_id=NULL, customer_id=NULL):
         return self._query_objects(
             "PROJECT_GET", project_id, self.company_id, customer_id
+        )
+
+    def get_vendors(
+        self,
+        vendor_id=NULL,
+        customer_id=NULL,
+        text=NULL,
+        due=NULL,
+        zip_country=NULL,
+        only_changed=NULL,
+    ):
+        return self._query_objects(
+            "VENDOR_GET",
+            vendor_id,
+            customer_id,
+            text,
+            due,
+            zip_country,
+            only_changed,
+            self.company_id,
         )
 
     def get_activities(

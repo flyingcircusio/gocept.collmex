@@ -487,3 +487,82 @@ class Project(Model):
         "Mengeneinheit",
         "Inaktiv",
     )
+
+
+@zope.interface.implementer(gocept.collmex.interfaces.IEmployee)
+class Employee(Model):
+    satzart = "EMPLOYEE"
+    fields = (
+        "Satzart",
+        "Mitarbeiter Nr",
+        "Firma Nr",
+        "Anrede",
+        "Vorname",
+        "Name",
+        "Straße",
+        "PLZ",
+        "Ort",
+        "Land",
+        "Telefon",
+        "Telefon 2",
+        "E-Mail",
+        "Bemerkung",
+        "Iban",
+        "Bic",
+        "Bankname",
+        "Kontonummer",
+        "Blz",
+        "Kontoinhaber",
+        "Art",
+        "Eingetreten am",
+        "Ausgeschieden am",
+        "Lieferant für Gutschrift",
+    )
+
+
+@zope.interface.implementer(gocept.collmex.interfaces.IVendor)
+class Vendor(Model):
+    satzart = "CMXLIF"
+    fields = (
+        "Satzart",
+        "Lieferantennummer",
+        "Firma Nr",
+        "Anrede",
+        "Titel",
+        "Vorname",
+        "Name",
+        "Firma",
+        "Abteilung",
+        "Straße",
+        "PLZ",
+        "Ort",
+        "Bemerkung",
+        "Inaktiv",
+        "Land",
+        "Telefon",
+        "Telefax",
+        "E-Mail",
+        "Konto Nr.",
+        "Blz",
+        "Iban",
+        "Bic",
+        "Bankname",
+        "Steuernummer",
+        "USt.IdNr",
+        "Zahlungsbedingung",
+        "Lieferbedingung",
+        "Lieferbedingung Zusatz",
+        "Ausgabemedium",
+        "Kontoinhaber",
+        "Adressgruppe mit Bemerkung",
+        "Kundennummer beim Lieferanten",
+        "Währung (ISO-Codes)",
+        "Telefon2",
+        "Ausgabesprache",
+        "Aufwandskonto",
+        "Vorsteuer",
+        "Buchungstext",
+        "Kostenstelle",
+        "Privatperson",
+        "URL",
+    )
